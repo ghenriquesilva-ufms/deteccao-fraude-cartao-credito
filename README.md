@@ -59,15 +59,3 @@ A direcao do efeito, olhando o grafico de resumo e a correlacao entre o valor da
 A importancia do Random Forest ajustado confirma o quadro: `V14` (0,19), `V10` (0,12), `V4` (0,11), `V12` (0,10) e `V17` (0,10) lideram, e as quatro primeiras do SHAP estao entre as cinco do topo. Dois modelos diferentes apontando para as mesmas variaveis da confianca de que o sinal nao e acaso de um algoritmo so.
 
 Limite da interpretacao: `V1` a `V28` vem de PCA, entao sabemos **quais** componentes pesam e em que direcao, mas nao o que representam no mundo real (valor, local, horario). Tambem e uma amostra de 2.000 transacoes, entao o ranking das variaveis de pouco peso pode mudar com outra amostra.
-
-## O que mudei em relacao ao que a Expert fez
-
-Montei o notebook do zero a partir dos 6 passos do enunciado, sem o repositorio base. Alem de seguir o roteiro, fiz estas escolhas:
-
-- **Comparacao por PR AUC, nao so ROC AUC.** Com 0,17% de fraudes, a ROC AUC fica alta mesmo com muitos falsos alarmes (a regressao logistica tem 0,960 de ROC AUC, mas so 0,739 de PR AUC). A curva de precisao e recall mostra melhor a diferenca real entre os modelos.
-- **Tabela de limiares com custo explicito.** Para cada limiar de 0,5 a 0,1, mostro recall, precisao, fraudes perdidas e falsos alarmes em numeros absolutos. Assim o 0,3 e uma decisao justificada pelo custo, e nao so "o valor sugerido".
-- **Padronizacao dentro do `Pipeline` e ajuste pelo recall.** O `GridSearchCV` roda sobre o pipeline completo, entao o `StandardScaler` e reajustado em cada fold e nao ha vazamento de dados.
-- **SHAP sobre o XGBoost e importancia nativa sobre o Random Forest.** Usei os dois para cruzar as variaveis do topo, em vez de depender de um unico modelo.
-- **Reproducibilidade.** Semente fixa (`random_state=42`) em divisao, modelos e amostra do SHAP.
-
-Limitacoes: a avaliacao usa uma unica divisao treino/teste, e o teste tem so 98 fraudes, entao uma fraude a mais ou a menos muda o recall em cerca de 1 ponto percentual. Nao testei undersampling, oversampling nem variaveis de comportamento ao longo do tempo (as "ideias para evoluir" do enunciado).
